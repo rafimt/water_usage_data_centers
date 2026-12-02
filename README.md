@@ -2,7 +2,6 @@
 
 Map link: https://rafimt.github.io/water_usage_data_centers/
 
-**Live map:** https://rafimt.github.io/mapping-ais-thirst/
 
 ## Run it
 ```
