@@ -87,6 +87,7 @@ body.noleft #tleft{left:0}body.noright #tright{right:0}
   <div class="brand">MAPPING AI'S THIRST</div><div class="sub">AI data centres and water, London to Slough</div>
   <div id="logininfo"><span id="loginlabel">Not signed in</span><button class="btn" id="logout" style="display:none;padding:4px 8px;font-size:12px">Sign out</button></div>
   <h4>Search</h4><input id="q" type="search" placeholder="Search a data centre..." aria-label="Search a data centre">
+  <h4>Search by borough</h4><input id="bq" type="search" list="boroughs" placeholder="Borough or district name" aria-label="Search by borough"><datalist id="boroughs"></datalist>
   <h4>Basemap</h4><div id="bmbts" style="display:flex;gap:6px;margin-bottom:8px"><button class="btn on" data-bm="dark">Dark</button><button class="btn" data-bm="light">Light</button></div>
   <h4>Water estimate (WUE)</h4>
   <div id="wuebts" style="display:flex;gap:6px;margin-bottom:4px"><button class="btn on" data-wue="1.4">1.4 L/kWh</button><button class="btn" data-wue="0.36">0.36 L/kWh</button></div>
@@ -303,6 +304,11 @@ document.getElementById('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)ret
   LAY.forEach(l=>setVis(l[0],sets[t].includes(l[0])));
   document.querySelectorAll('#layers input[data-n]').forEach(c=>c.checked=sets[t].includes(c.dataset.n))};
 document.getElementById('q').oninput=e=>{const v=e.target.value.toLowerCase();if(v.length<3||!data.data_centres)return;const f=data.data_centres.find(f=>(f.properties.name||'').toLowerCase().includes(v));if(f){const c=pt(f);map.flyTo({center:c,zoom:16,pitch:62});show(f.properties,{lng:c[0],lat:c[1]})}};
+loaded.then(()=>$('boroughs').append(...data.boundaries.map(f=>f.properties.name).sort().map(n=>new Option(n,n))));
+$('bq').oninput=e=>{const v=e.target.value.trim().toLowerCase(),src=map.getSource('sel');if(!src)return;
+  const f=data.boundaries.find(f=>f.properties.name.toLowerCase()===v);
+  if(!v)src.setData({type:'FeatureCollection',features:[]});if(!f)return;
+  closeInfo();src.setData(f);const b=bbox(f.geometry);map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:40,pitch:0,bearing:0})};
 // viewer login is a client-side gate only; admin signs in through Supabase Auth
 const USERS={user:'user123'};
 function setRole(r){role=r;$('loginoverlay').style.display='none';$('loginlabel').textContent=r==='admin'?'Admin':'Viewer';$('logout').style.display='';$('addnote').style.display='';$('exportrow').style.display=r==='admin'?'':'none';loadNotes()}
